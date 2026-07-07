@@ -1,2 +1,2 @@
 # study-grpc
-个人
+个人学习grpc项目
