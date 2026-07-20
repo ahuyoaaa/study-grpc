@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+// 生成的 Java 类放到独立包下，避免和业务代码混在一起
+option java_multiple_files = true;
+option java_package = "com.jd.ai.grpc.proto";
+option java_outer_classname = "ChatProto";
+
+package chat;
+
+// 聊天服务：一次覆盖 gRPC 的四种调用模式，方便学习对比
+service ChatService {
+
+  // 1) 一元调用 (Unary)：客户端发一个请求，服务端返回一个响应
+  //    最像普通函数调用，最容易上手
+  rpc Login (LoginRequest) returns (LoginResponse);
+
+  // 2) 服务端流 (Server Streaming)：客户端发一个请求，服务端持续返回多个消息
+  //    典型场景：订阅历史消息、推送通知
+  rpc SubscribeHistory (HistoryRequest) returns (stream ChatMessage);
+
+  // 3) 客户端流 (Client Streaming)：客户端持续发送多个消息，服务端最后返回一个汇总
+  //    典型场景：上传日志、批量打点
+  rpc BulkSend (stream ChatMessage) returns (BulkSendSummary);
+
+  // 4) 双向流 (Bidirectional Streaming)：双方独立地持续收发消息
+  //    典型场景：聊天室、实时协同
+  rpc Chat (stream ChatMessage) returns (stream ChatMessage);
+}
+
+// ---- 消息定义 ----
+
+message LoginRequest {
+  string user_name = 1;
+}
+
+message LoginResponse {
+  string session_id = 1;
+  string welcome   = 2;
+}
+
+message HistoryRequest {
+  string room = 1;
+  int32  limit = 2;
+}
+
+message ChatMessage {
+  string user    = 1;
+  string room    = 2;
+  string content = 3;
+  int64  timestamp = 4;
+}
+
+message BulkSendSummary {
+  int32  received_count = 1;
+  int64  first_timestamp = 2;
+  int64  last_timestamp  = 3;
+}
